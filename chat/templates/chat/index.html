@@ -1,0 +1,52 @@
+{% extends 'chat/base.html' %}
+
+{% block title %}Conversations - Messenger{% endblock %}
+
+{% block content %}
+<div class="conversations-container">
+    <div class="conversations-sidebar">
+        <h2>Your Conversations</h2>
+        <div class="conversations-list">
+            {% for conversation in conversations %}
+                <a href="{% url 'chat_room' conversation.id %}" class="conversation-item">
+                    <div class="conversation-info">
+                        <h3>
+                            {% if conversation.is_group %}
+                                {{ conversation.name|default:"Group Chat" }}
+                            {% else %}
+                                {% for participant in conversation.participants.all %}
+                                    {% if participant != user %}
+                                        {{ participant.username }}
+                                    {% endif %}
+                                {% endfor %}
+                            {% endif %}
+                        </h3>
+                        {% if conversation.messages.last %}
+                            <p class="last-message">{{ conversation.messages.last.text|truncatewords:10 }}</p>
+                        {% else %}
+                            <p class="last-message">No messages yet</p>
+                        {% endif %}
+                    </div>
+                </a>
+            {% empty %}
+                <p class="no-conversations">No conversations yet. Start a new chat!</p>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <div class="new-chat-section">
+        <h2>Start New Conversation</h2>
+        <div class="users-list">
+            {% for other_user in other_users %}
+                <a href="{% url 'start_conversation' other_user.id %}" class="user-item">
+                    <div class="user-avatar">{{ other_user.username|first|upper }}</div>
+                    <span class="user-name">{{ other_user.username }}</span>
+                </a>
+            {% empty %}
+                <p>No other users available</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
