@@ -35,7 +35,10 @@
     </div>
     
     <div class="new-chat-section">
-        <h2>Start New Conversation</h2>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <h2>Start New Conversation</h2>
+            <a href="{% url 'create_group' %}" class="create-group-button">+ New Group</a>
+        </div>
         <div class="users-list">
             {% for other_user in other_users %}
                 <a href="{% url 'start_conversation' other_user.id %}" class="user-item">

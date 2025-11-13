@@ -4,7 +4,7 @@ from django.contrib.auth import login as auth_login, logout as auth_logout, auth
 from django.contrib.auth.forms import UserCreationForm
 from django.http import JsonResponse
 from django.db.models import Q, Max
-from .models import Conversation, Message
+from .models import Conversation, Message, ConversationMembership
 from django.contrib.auth.models import User
 from django.views.decorators.csrf import csrf_exempt
 
@@ -23,6 +23,7 @@ def index(request):
     context = {
         'conversations': conversations,
         'other_users': other_users,
+        'group_count': conversations.filter(is_group=True).count(),
     }
     return render(request, 'chat/index.html', context)
 
@@ -31,7 +32,6 @@ def index(request):
 def chat_room(request, conversation_id):
     """Chat room view for a specific conversation"""
     conversation = get_object_or_404(Conversation, id=conversation_id)
-    print(conversation,'conversation')
     
     # Check if user is a participant
     if request.user not in conversation.participants.all():
@@ -39,14 +39,21 @@ def chat_room(request, conversation_id):
     
     # Get messages for this conversation
     messages = Message.objects.filter(conversation=conversation).order_by('created_at')
-    print(messages,'messages')
     # Get the other participant(s) for display
     other_participants = conversation.participants.exclude(id=request.user.id)
-    print(other_participants,'other_participants')
+    memberships = conversation.memberships.select_related('user')
+    is_admin = memberships.filter(user=request.user, is_admin=True).exists()
+    available_users = User.objects.exclude(
+        conversation_memberships__conversation=conversation
+    ).order_by('username')
+
     context = {
         'conversation': conversation,
         'messages': messages,
         'other_participants': other_participants,
+        'memberships': memberships,
+        'is_admin': is_admin,
+        'available_users': available_users,
     }
     return render(request, 'chat/chat_room.html', context)
 
@@ -67,8 +74,14 @@ def start_conversation(request, user_id):
     
     if not conversation:
         # Create new conversation
-        conversation = Conversation.objects.create(is_group=False)
-        conversation.participants.add(request.user, other_user)
+        conversation = Conversation.objects.create(
+            is_group=False,
+            created_by=request.user,
+        )
+        ConversationMembership.objects.bulk_create([
+            ConversationMembership(conversation=conversation, user=request.user, is_admin=True),
+            ConversationMembership(conversation=conversation, user=other_user, is_admin=False),
+        ])
     
     return redirect('chat_room', conversation_id=conversation.id)
 
@@ -111,3 +124,90 @@ def logout_view(request):
     """User logout"""
     auth_logout(request)
     return redirect('login')
+
+
+@login_required
+def create_group(request):
+    """Create a new group conversation."""
+    other_users = User.objects.exclude(id=request.user.id).order_by('username')
+
+    if request.method == 'POST':
+        name = request.POST.get('name', '').strip() or 'New Group'
+        description = request.POST.get('description', '').strip()
+        member_ids = request.POST.getlist('members')
+
+        conversation = Conversation.objects.create(
+            name=name,
+            description=description,
+            is_group=True,
+            created_by=request.user,
+        )
+
+        ConversationMembership.objects.create(
+            conversation=conversation,
+            user=request.user,
+            is_admin=True,
+        )
+
+        invited_users = User.objects.filter(id__in=member_ids).exclude(id=request.user.id)
+        ConversationMembership.objects.bulk_create([
+            ConversationMembership(conversation=conversation, user=user, is_admin=False)
+            for user in invited_users
+        ])
+
+        return redirect('chat_room', conversation_id=conversation.id)
+
+    return render(request, 'chat/create_group.html', {
+        'other_users': other_users,
+    })
+
+
+@login_required
+def add_group_member(request, conversation_id):
+    """Add a user to a group conversation (admin only)."""
+    conversation = get_object_or_404(Conversation, id=conversation_id, is_group=True)
+
+    if request.method != 'POST':
+        return redirect('chat_room', conversation_id=conversation.id)
+
+    if not conversation.memberships.filter(user=request.user, is_admin=True).exists():
+        return redirect('chat_room', conversation_id=conversation.id)
+
+    user_id = request.POST.get('user_id')
+    if not user_id:
+        return redirect('chat_room', conversation_id=conversation.id)
+
+    user = get_object_or_404(User, id=user_id)
+    ConversationMembership.objects.get_or_create(
+        conversation=conversation,
+        user=user,
+        defaults={'is_admin': False},
+    )
+
+    return redirect('chat_room', conversation_id=conversation.id)
+
+
+@login_required
+def remove_group_member(request, conversation_id):
+    """Remove a user from a group conversation (admin only)."""
+    conversation = get_object_or_404(Conversation, id=conversation_id, is_group=True)
+
+    if request.method != 'POST':
+        return redirect('chat_room', conversation_id=conversation.id)
+
+    if not conversation.memberships.filter(user=request.user, is_admin=True).exists():
+        return redirect('chat_room', conversation_id=conversation.id)
+
+    member_id = request.POST.get('member_id')
+    membership = get_object_or_404(
+        ConversationMembership,
+        conversation=conversation,
+        user_id=member_id,
+    )
+
+    if membership.is_admin and conversation.memberships.filter(is_admin=True).count() <= 1:
+        return redirect('chat_room', conversation_id=conversation.id)
+
+    membership.delete()
+
+    return redirect('chat_room', conversation_id=conversation.id)

@@ -61,6 +61,16 @@ class ChatConsumer(AsyncWebsocketConsumer):
             getattr(self, "conversation_id", None),
             text_data,
         )
+
+        if not await self.is_participant(self.scope['user'].id, self.conversation_id):
+            logger.warning(
+                "WS receive rejected | user_id=%s conversation_id=%s reason=not-participant",
+                self.scope['user'].id,
+                self.conversation_id,
+            )
+            await self.close()
+            return
+
         data = json.loads(text_data)
         action = data.get('action', 'message')
 
