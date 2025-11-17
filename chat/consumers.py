@@ -4,7 +4,7 @@ import logging
 from channels.generic.websocket import AsyncWebsocketConsumer
 from channels.db import database_sync_to_async
 from django.contrib.auth import get_user_model
-from .models import Conversation, Message
+from .models import Conversation, Message, MessageReadReceipt
 
 User = get_user_model()
 logger = logging.getLogger(__name__)
@@ -81,16 +81,11 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 logger.debug("WS receive ignored | reason=empty-text")
                 return
             msg = await self.create_message(sender.id, self.conversation_id, text)
+            message_data = await self.get_message_data(msg.id)
 
             payload = {
                 'type': 'chat_message',
-                'message': {
-                    'id': msg.id,
-                    'sender_id': sender.id,
-                    'sender_username': sender.username,
-                    'text': msg.text,
-                    'created_at': msg.created_at.isoformat(),
-                }
+                'message': message_data
             }
             # broadcast to group
             await self.channel_layer.group_send(self.room_group_name, payload)
@@ -100,7 +95,29 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 self.conversation_id,
                 sender.id,
             )
+        
+        elif action == 'mark_read':
+            message_id = data.get('message_id')
+            if message_id:
+                await self.mark_message_read(self.scope['user'].id, message_id)
+                # Broadcast read receipt update
+                read_data = await self.get_read_receipts(message_id)
+                await self.channel_layer.group_send(self.room_group_name, {
+                    'type': 'read_receipt_update',
+                    'message_id': message_id,
+                    'read_receipts': read_data,
+                })
 
+        elif action == 'file_uploaded':
+            # File was uploaded via HTTP, fetch and broadcast the message
+            message_id = data.get('message_id')
+            if message_id:
+                message_data = await self.get_message_data(message_id)
+                await self.channel_layer.group_send(self.room_group_name, {
+                    'type': 'chat_message',
+                    'message': message_data
+                })
+        
         elif action == 'typing':
             logger.debug(
                 "WS typing broadcast | user_id=%s conversation_id=%s",
@@ -137,6 +154,14 @@ class ChatConsumer(AsyncWebsocketConsumer):
             'user_id': event['user_id'],
             'username': event['username']
         }))
+    
+    async def read_receipt_update(self, event):
+        """Handle read receipt updates"""
+        await self.send(text_data=json.dumps({
+            'event': 'read_receipt',
+            'message_id': event['message_id'],
+            'read_receipts': event['read_receipts'],
+        }))
 
     @database_sync_to_async
     def is_participant(self, user_id, conv_id):
@@ -147,4 +172,56 @@ class ChatConsumer(AsyncWebsocketConsumer):
         sender = User.objects.get(id=sender_id)
         conv = Conversation.objects.get(id=conv_id)
         return Message.objects.create(conversation=conv, sender=sender, text=text)
+    
+    @database_sync_to_async
+    def get_message_data(self, message_id):
+        """Get message data with file info and read receipts"""
+        message = Message.objects.select_related('sender').prefetch_related('read_receipts__user').get(id=message_id)
+        read_receipts = [
+            {
+                'user_id': receipt.user.id,
+                'username': receipt.user.username,
+                'read_at': receipt.read_at.isoformat(),
+            }
+            for receipt in message.read_receipts.all()
+        ]
+        data = {
+            'id': message.id,
+            'sender_id': message.sender.id,
+            'sender_username': message.sender.username,
+            'text': message.text,
+            'created_at': message.created_at.isoformat(),
+            'read_receipts': read_receipts,
+        }
+        if message.attachment:
+            data['attachment_url'] = message.attachment.url
+            data['file_type'] = message.file_type or message.get_file_type()
+        return data
+    
+    @database_sync_to_async
+    def mark_message_read(self, user_id, message_id):
+        """Mark a message as read by a user"""
+        message = Message.objects.get(id=message_id)
+        user = User.objects.get(id=user_id)
+        # Don't mark own messages
+        if message.sender.id == user_id:
+            return None
+        receipt, created = MessageReadReceipt.objects.get_or_create(
+            message=message,
+            user=user,
+        )
+        return receipt
+    
+    @database_sync_to_async
+    def get_read_receipts(self, message_id):
+        """Get all read receipts for a message"""
+        message = Message.objects.get(id=message_id)
+        return [
+            {
+                'user_id': receipt.user.id,
+                'username': receipt.user.username,
+                'read_at': receipt.read_at.isoformat(),
+            }
+            for receipt in message.read_receipts.all()
+        ]
 

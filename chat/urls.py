@@ -11,4 +11,6 @@ urlpatterns = [
     path('signup/', views.signup, name='signup'),
     path('login/', views.login_view, name='login'),
     path('logout/', views.logout_view, name='logout'),
+    path('chat/<int:conversation_id>/upload/', views.upload_file, name='upload_file'),
+    path('message/<int:message_id>/read/', views.mark_message_read, name='mark_message_read'),
 ]

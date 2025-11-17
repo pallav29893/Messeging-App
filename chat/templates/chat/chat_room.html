@@ -74,6 +74,107 @@
         color: #666;
         margin-top: 4px;
         padding: 0 8px;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+    
+    .message-attachment {
+        max-width: 100%;
+        border-radius: 8px;
+        margin-top: 8px;
+    }
+    
+    .message-attachment {
+        position: relative;
+    }
+    
+    .message-attachment img {
+        max-width: 300px;
+        max-height: 300px;
+        width: auto;
+        height: auto;
+        border-radius: 8px;
+        cursor: pointer;
+        display: block;
+        object-fit: contain;
+    }
+    
+    .message-attachment video {
+        max-width: 400px;
+        max-height: 400px;
+        width: auto;
+        height: auto;
+        border-radius: 8px;
+        cursor: pointer;
+        display: block;
+    }
+    
+    .download-button {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        background: rgba(0, 0, 0, 0.7);
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 36px;
+        height: 36px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        transition: background 0.3s, transform 0.2s;
+        z-index: 10;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+    }
+    
+    .download-button:hover {
+        background: rgba(0, 0, 0, 0.9);
+    }
+    
+    .download-button:active {
+        transform: scale(0.9);
+        background: rgba(0, 0, 0, 0.95);
+    }
+    
+    .read-receipts {
+        font-size: 0.7rem;
+        color: #999;
+        margin-top: 4px;
+        padding: 0 8px;
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+    }
+    
+    .read-receipt {
+        color: #28a745;
+        font-weight: 500;
+    }
+    
+    .file-upload-button {
+        padding: 12px 16px;
+        background: #6c757d;
+        color: white;
+        border: none;
+        border-radius: 24px;
+        cursor: pointer;
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    
+    .file-upload-button:hover {
+        background: #5a6268;
+    }
+    
+    .file-input-hidden {
+        display: none;
     }
     
     .typing-indicator {
@@ -93,6 +194,22 @@
     .chat-input-form {
         display: flex;
         gap: 10px;
+        align-items: center;
+        width: 100%;
+    }
+    
+    .chat-input {
+        flex: 1;
+        min-width: 0;
+        padding: 12px 16px;
+        border: 1px solid #ddd;
+        border-radius: 24px;
+        font-size: 1rem;
+        outline: none;
+    }
+    
+    .chat-input:focus {
+        border-color: #007bff;
     }
 
     .group-members-panel {
@@ -177,19 +294,6 @@
         cursor: pointer;
     }
     
-    .chat-input {
-        flex: 1;
-        padding: 12px 16px;
-        border: 1px solid #ddd;
-        border-radius: 24px;
-        font-size: 1rem;
-        outline: none;
-    }
-    
-    .chat-input:focus {
-        border-color: #007bff;
-    }
-    
     .send-button {
         padding: 12px 24px;
         background: #007bff;
@@ -213,12 +317,243 @@
     .back-link {
         display: inline-block;
         margin-bottom: 15px;
-        color: #007bff;
+        color: #010912 !important;
         text-decoration: none;
     }
     
     .back-link:hover {
         text-decoration: underline;
+    }
+    
+    /* Responsive Design for Mobile */
+    @media (max-width: 768px) {
+        body {
+            overflow-x: hidden;
+        }
+        
+        .chat-container {
+            height: calc(100vh - 60px);
+            border-radius: 0;
+            margin: 0;
+            max-width: 100%;
+            width: 100%;
+        }
+        
+        .back-link {
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            display: inline-block;
+        }
+        
+        div[style*="padding: 20px"] {
+            padding: 10px 8px !important;
+        }
+        
+        .chat-header {
+            padding: 12px 15px;
+            border-radius: 0;
+        }
+        
+        .chat-header h2 {
+            font-size: 1rem;
+            margin: 0;
+        }
+        
+        .chat-messages {
+            padding: 12px 10px;
+        }
+        
+        .message {
+            margin-bottom: 12px;
+        }
+        
+        .message-bubble {
+            max-width: 85%;
+            padding: 10px 12px;
+            font-size: 0.9rem;
+            word-wrap: break-word;
+        }
+        
+        .message-attachment {
+            margin-top: 4px;
+        }
+        
+        .message-attachment img {
+            max-width: 100%;
+            width: auto;
+            height: auto;
+            max-height: 300px;
+            border-radius: 8px;
+        }
+        
+        .message-attachment video {
+            max-width: 100%;
+            width: auto;
+            height: auto;
+            max-height: 300px;
+        }
+        
+        .chat-input-container {
+            padding: 12px;
+            position: sticky;
+            bottom: 0;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .chat-input-form {
+            gap: 6px;
+            flex-wrap: nowrap;
+            align-items: stretch;
+        }
+        
+        .chat-input {
+            padding: 10px 12px;
+            font-size: 0.9rem;
+            flex: 1 1 auto;
+            min-width: 0;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        
+        .send-button {
+            padding: 10px 14px;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            flex-shrink: 0;
+            min-width: 60px;
+        }
+        
+        .file-upload-button {
+            padding: 10px;
+            font-size: 1rem;
+            flex-shrink: 0;
+            min-width: 40px;
+            width: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .group-members-panel {
+            padding: 12px 15px;
+        }
+        
+        .group-members-panel h3 {
+            font-size: 1rem;
+        }
+        
+        .group-member {
+            padding: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .add-member-form {
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .add-member-select {
+            min-width: 100%;
+        }
+        
+        .download-button {
+            width: 40px;
+            height: 40px;
+            font-size: 20px;
+            top: 8px;
+            right: 8px;
+            background: rgba(0, 0, 0, 0.8);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+        }
+        
+        .message-info {
+            font-size: 0.7rem;
+        }
+        
+        .read-receipts {
+            font-size: 0.65rem;
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .chat-container {
+            height: 100vh;
+        }
+        
+        div[style*="padding: 20px"] {
+            padding: 8px 5px !important;
+        }
+        
+        .chat-header {
+            padding: 10px 12px;
+        }
+        
+        .chat-header h2 {
+            font-size: 0.95rem;
+        }
+        
+        .chat-messages {
+            padding: 10px 8px;
+        }
+        
+        .message-bubble {
+            max-width: 90%;
+            padding: 8px 10px;
+            font-size: 0.85rem;
+        }
+        
+        .message-attachment img {
+            max-width: 100%;
+            max-height: 250px;
+        }
+        
+        .message-attachment video {
+            max-width: 100%;
+            max-height: 250px;
+        }
+        
+        .chat-input-container {
+            padding: 10px 8px;
+        }
+        
+        .chat-input-form {
+            gap: 5px;
+            flex-wrap: nowrap;
+        }
+        
+        .chat-input {
+            padding: 8px 10px;
+            font-size: 0.85rem;
+            flex: 1 1 auto;
+            min-width: 0;
+            max-width: 100%;
+        }
+        
+        .file-upload-button {
+            padding: 8px;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+            min-width: 36px;
+            width: 36px;
+        }
+        
+        .send-button {
+            padding: 8px 12px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            flex-shrink: 0;
+            min-width: 55px;
+        }
+        
+        .download-button {
+            width: 38px;
+            height: 38px;
+            font-size: 18px;
+            top: 6px;
+            right: 6px;
+            background: rgba(0, 0, 0, 0.85);
+        }
     }
 </style>
 {% endblock %}
@@ -285,12 +620,38 @@
             {% for message in messages %}
                 <div class="message {% if message.sender == user %}sent{% else %}received{% endif %}" data-message-id="{{ message.id }}">
                     <div class="message-bubble">
-                        {{ message.text }}
+                        {% if message.attachment %}
+                            <div class="message-attachment">
+                                {% if message.file_type == 'image' or not message.file_type %}
+                                    <img src="{{ message.attachment.url }}" alt="Image" onclick="window.open('{{ message.attachment.url }}', '_blank')">
+                                    <button class="download-button" onclick="downloadFile('{{ message.attachment.url }}', '{{ message.attachment.name }}')" title="Download image">⬇</button>
+                                {% elif message.file_type == 'video' %}
+                                    <video controls>
+                                        <source src="{{ message.attachment.url }}" type="video/mp4">
+                                        Your browser does not support the video tag.
+                                    </video>
+                                    <button class="download-button" onclick="downloadFile('{{ message.attachment.url }}', '{{ message.attachment.name }}')" title="Download video">⬇</button>
+                                {% else %}
+                                    <a href="{{ message.attachment.url }}" target="_blank">Download file: {{ message.attachment.name|slice:"20:" }}</a>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                        {% if message.text %}
+                            <div>{{ message.text }}</div>
+                        {% endif %}
                     </div>
                     <div class="message-info">
                         <span class="sender-name">{% if message.sender == user %}You{% else %}{{ message.sender.username }}{% endif %}</span>
                         <span class="message-time">{{ message.created_at|date:"H:i" }}</span>
                     </div>
+                    {% if message.sender == user and message.read_receipts.all %}
+                        <div class="read-receipts">
+                            <span>Seen by:</span>
+                            {% for receipt in message.read_receipts.all %}
+                                <span class="read-receipt">{{ receipt.user.username }}{% if not forloop.last %},{% endif %}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
                 </div>
             {% endfor %}
         </div>
@@ -300,13 +661,16 @@
         <div class="chat-input-container">
             <form class="chat-input-form" id="chat-form">
                 {% csrf_token %}
+                <input type="file" id="file-input" class="file-input-hidden" accept="image/*,video/*">
+                <button type="button" class="file-upload-button" id="file-upload-btn" title="Upload photo or video">
+                    📎
+                </button>
                 <input 
                     type="text" 
                     id="chat-message-input" 
                     class="chat-input" 
                     placeholder="Type a message..." 
                     autocomplete="off"
-                    required
                 >
                 <button type="submit" class="send-button" id="send-button">Send</button>
             </form>
@@ -330,23 +694,135 @@
     const chatForm = document.getElementById('chat-form');
     const sendButton = document.getElementById('send-button');
     const typingIndicator = document.getElementById('typing-indicator');
+    const fileInput = document.getElementById('file-input');
+    const fileUploadBtn = document.getElementById('file-upload-btn');
     
     let typingTimeout;
+    const readMessages = new Set(); // Track which messages have been marked as read
+    
+    // Download file function
+    function downloadFile(url, filename) {
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename || 'download';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
     
     // Scroll to bottom of messages
     function scrollToBottom() {
         messagesContainer.scrollTop = messagesContainer.scrollHeight;
     }
     
+    // Mark message as read
+    function markMessageAsRead(messageId) {
+        if (readMessages.has(messageId)) return;
+        readMessages.add(messageId);
+        
+        // Send via WebSocket
+        chatSocket.send(JSON.stringify({
+            'action': 'mark_read',
+            'message_id': messageId
+        }));
+        
+        // Also send via HTTP as backup
+        fetch(`/message/${messageId}/read/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+            },
+        }).catch(err => console.error('Error marking message as read:', err));
+    }
+    
+    // Check if message is visible and mark as read
+    function checkMessagesVisibility() {
+        const messages = messagesContainer.querySelectorAll('.message.received');
+        messages.forEach(msgDiv => {
+            const messageId = parseInt(msgDiv.getAttribute('data-message-id'));
+            const rect = msgDiv.getBoundingClientRect();
+            const containerRect = messagesContainer.getBoundingClientRect();
+            
+            // If message is visible in viewport
+            if (rect.top >= containerRect.top && rect.bottom <= containerRect.bottom) {
+                markMessageAsRead(messageId);
+            }
+        });
+    }
+    
     // Add message to chat
     function addMessage(message, isSent) {
+        // Check if message already exists
+        const existing = messagesContainer.querySelector(`[data-message-id="${message.id}"]`);
+        if (existing) {
+            updateMessageReadReceipts(message.id, message.read_receipts || []);
+            return;
+        }
+        
         const messageDiv = document.createElement('div');
         messageDiv.className = `message ${isSent ? 'sent' : 'received'}`;
         messageDiv.setAttribute('data-message-id', message.id);
         
         const bubble = document.createElement('div');
         bubble.className = 'message-bubble';
-        bubble.textContent = message.text;
+        
+        // Add attachment if present
+        if (message.attachment_url) {
+            const attachmentDiv = document.createElement('div');
+            attachmentDiv.className = 'message-attachment';
+            
+            if (message.file_type === 'image') {
+                const img = document.createElement('img');
+                img.src = message.attachment_url;
+                img.alt = 'Image';
+                img.onclick = () => window.open(message.attachment_url, '_blank');
+                attachmentDiv.appendChild(img);
+                
+                // Add download button for images
+                const downloadBtn = document.createElement('button');
+                downloadBtn.className = 'download-button';
+                downloadBtn.innerHTML = '⬇';
+                downloadBtn.title = 'Download image';
+                downloadBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    downloadFile(message.attachment_url, message.attachment_url.split('/').pop());
+                };
+                attachmentDiv.appendChild(downloadBtn);
+            } else if (message.file_type === 'video') {
+                const video = document.createElement('video');
+                video.controls = true;
+                const source = document.createElement('source');
+                source.src = message.attachment_url;
+                source.type = 'video/mp4';
+                video.appendChild(source);
+                attachmentDiv.appendChild(video);
+                
+                // Add download button for videos
+                const downloadBtn = document.createElement('button');
+                downloadBtn.className = 'download-button';
+                downloadBtn.innerHTML = '⬇';
+                downloadBtn.title = 'Download video';
+                downloadBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    downloadFile(message.attachment_url, message.attachment_url.split('/').pop());
+                };
+                attachmentDiv.appendChild(downloadBtn);
+            } else {
+                const link = document.createElement('a');
+                link.href = message.attachment_url;
+                link.target = '_blank';
+                link.textContent = 'Download file';
+                attachmentDiv.appendChild(link);
+            }
+            bubble.appendChild(attachmentDiv);
+        }
+        
+        // Add text if present
+        if (message.text) {
+            const textDiv = document.createElement('div');
+            textDiv.textContent = message.text;
+            bubble.appendChild(textDiv);
+        }
         
         const info = document.createElement('div');
         info.className = 'message-info';
@@ -370,8 +846,46 @@
         messageDiv.appendChild(bubble);
         messageDiv.appendChild(info);
         
+        // Add read receipts for sent messages
+        if (isSent && message.read_receipts && message.read_receipts.length > 0) {
+            const readReceiptsDiv = document.createElement('div');
+            readReceiptsDiv.className = 'read-receipts';
+            readReceiptsDiv.innerHTML = '<span>Seen by:</span> ' + 
+                message.read_receipts.map(r => `<span class="read-receipt">${r.username}</span>`).join(', ');
+            messageDiv.appendChild(readReceiptsDiv);
+        }
+        
         messagesContainer.appendChild(messageDiv);
         scrollToBottom();
+        
+        // Mark received messages as read after a short delay
+        if (!isSent) {
+            setTimeout(() => markMessageAsRead(message.id), 500);
+        }
+    }
+    
+    // Update read receipts for a message
+    function updateMessageReadReceipts(messageId, readReceipts) {
+        const messageDiv = messagesContainer.querySelector(`[data-message-id="${messageId}"]`);
+        if (!messageDiv) return;
+        
+        const isSent = messageDiv.classList.contains('sent');
+        if (!isSent) return;
+        
+        // Remove existing read receipts
+        const existingReceipts = messageDiv.querySelector('.read-receipts');
+        if (existingReceipts) {
+            existingReceipts.remove();
+        }
+        
+        // Add new read receipts
+        if (readReceipts && readReceipts.length > 0) {
+            const readReceiptsDiv = document.createElement('div');
+            readReceiptsDiv.className = 'read-receipts';
+            readReceiptsDiv.innerHTML = '<span>Seen by:</span> ' + 
+                readReceipts.map(r => `<span class="read-receipt">${r.username}</span>`).join(', ');
+            messageDiv.appendChild(readReceiptsDiv);
+        }
     }
     
     // WebSocket event handlers
@@ -387,6 +901,9 @@
             const message = data.data;
             const isSent = message.sender_id === currentUserId;
             addMessage(message, isSent);
+        } else if (data.event === 'read_receipt') {
+            // Update read receipts for a message
+            updateMessageReadReceipts(data.message_id, data.read_receipts);
         } else if (data.event === 'typing') {
             if (data.user_id !== currentUserId) {
                 typingIndicator.textContent = data.username + ' is typing...';
@@ -441,6 +958,57 @@
             // Stop typing indicator after 3 seconds of no input
         }, 3000);
     });
+    
+    // File upload button click
+    fileUploadBtn.addEventListener('click', function() {
+        fileInput.click();
+    });
+    
+    // File input change
+    fileInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('text', messageInput.value.trim());
+        formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+        
+        sendButton.disabled = true;
+        sendButton.textContent = 'Uploading...';
+        
+        fetch(`/chat/${conversationId}/upload/`, {
+            method: 'POST',
+            body: formData,
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Message will be broadcast by server via WebSocket
+                // Just clear the inputs
+                messageInput.value = '';
+                fileInput.value = '';
+            } else {
+                alert('Error uploading file: ' + (data.error || 'Unknown error'));
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error uploading file');
+        })
+        .finally(() => {
+            sendButton.disabled = false;
+            sendButton.textContent = 'Send';
+        });
+    });
+    
+    // Check message visibility on scroll
+    messagesContainer.addEventListener('scroll', checkMessagesVisibility);
+    
+    // Mark existing messages as read on load
+    setTimeout(() => {
+        checkMessagesVisibility();
+    }, 1000);
     
     // Initial scroll
     scrollToBottom();

@@ -4,7 +4,8 @@ from django.contrib.auth import login as auth_login, logout as auth_logout, auth
 from django.contrib.auth.forms import UserCreationForm
 from django.http import JsonResponse
 from django.db.models import Q, Max
-from .models import Conversation, Message, ConversationMembership
+from django.views.decorators.http import require_http_methods
+from .models import Conversation, Message, ConversationMembership, MessageReadReceipt
 from django.contrib.auth.models import User
 from django.views.decorators.csrf import csrf_exempt
 
@@ -37,8 +38,8 @@ def chat_room(request, conversation_id):
     if request.user not in conversation.participants.all():
         return redirect('index')
     
-    # Get messages for this conversation
-    messages = Message.objects.filter(conversation=conversation).order_by('created_at')
+    # Get messages for this conversation with read receipts
+    messages = Message.objects.filter(conversation=conversation).order_by('created_at').prefetch_related('read_receipts__user')
     # Get the other participant(s) for display
     other_participants = conversation.participants.exclude(id=request.user.id)
     memberships = conversation.memberships.select_related('user')
@@ -211,3 +212,110 @@ def remove_group_member(request, conversation_id):
     membership.delete()
 
     return redirect('chat_room', conversation_id=conversation.id)
+
+
+@csrf_exempt
+@login_required
+@require_http_methods(["POST"])
+def upload_file(request, conversation_id):
+    """Upload a file (image/video) to a conversation"""
+    conversation = get_object_or_404(Conversation, id=conversation_id)
+    
+    # Check if user is a participant
+    if request.user not in conversation.participants.all():
+        return JsonResponse({'error': 'Not a participant'}, status=403)
+    
+    if 'file' not in request.FILES:
+        return JsonResponse({'error': 'No file provided'}, status=400)
+    
+    file = request.FILES['file']
+    text = request.POST.get('text', '').strip()
+    
+    # Determine file type
+    ext = file.name.split('.')[-1].lower()
+    image_exts = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp']
+    video_exts = ['mp4', 'avi', 'mov', 'wmv', 'flv', 'webm', 'mkv']
+    
+    if ext in image_exts:
+        file_type = 'image'
+    elif ext in video_exts:
+        file_type = 'video'
+    else:
+        file_type = 'file'
+    
+    # Create message with file
+    message = Message.objects.create(
+        conversation=conversation,
+        sender=request.user,
+        text=text,
+        attachment=file,
+        file_type=file_type,
+    )
+    
+    # Import here to avoid circular imports
+    from channels.layers import get_channel_layer
+    from asgiref.sync import async_to_sync
+    
+    # Broadcast message to all participants via WebSocket
+    channel_layer = get_channel_layer()
+    if channel_layer:
+        # Get read receipts for the message
+        read_receipts = []
+        message_data = {
+            'id': message.id,
+            'sender_id': message.sender.id,
+            'sender_username': message.sender.username,
+            'text': message.text,
+            'created_at': message.created_at.isoformat(),
+            'read_receipts': read_receipts,
+            'attachment_url': message.attachment.url,
+            'file_type': file_type,
+        }
+        
+        async_to_sync(channel_layer.group_send)(
+            f'chat_{conversation_id}',
+            {
+                'type': 'chat_message',
+                'message': message_data
+            }
+        )
+    
+    return JsonResponse({
+        'success': True,
+        'message_id': message.id,
+        'file_url': message.attachment.url,
+        'file_type': file_type,
+        'text': message.text,
+        'sender_id': message.sender.id,
+        'sender_username': message.sender.username,
+        'created_at': message.created_at.isoformat(),
+    })
+
+
+@csrf_exempt
+@login_required
+@require_http_methods(["POST"])
+def mark_message_read(request, message_id):
+    """Mark a message as read by the current user"""
+    message = get_object_or_404(Message, id=message_id)
+    
+    # Check if user is a participant
+    if request.user not in message.conversation.participants.all():
+        return JsonResponse({'error': 'Not a participant'}, status=403)
+    
+    # Don't mark own messages as read
+    if message.sender == request.user:
+        return JsonResponse({'success': True, 'message': 'Own message'})
+    
+    # Create or get read receipt
+    receipt, created = MessageReadReceipt.objects.get_or_create(
+        message=message,
+        user=request.user,
+    )
+    
+    return JsonResponse({
+        'success': True,
+        'message_id': message.id,
+        'read_by': request.user.username,
+        'read_at': receipt.read_at.isoformat(),
+    })
